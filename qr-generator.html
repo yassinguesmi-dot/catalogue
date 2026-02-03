@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Code QR</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            margin: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        #qrcode {
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            display: inline-block;
+            border-radius: 10px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .buttons button {
+            flex: 1;
+        }
+        
+        .print-btn {
+            background: #28a745;
+        }
+        
+        .print-btn:hover {
+            background: #218838;
+        }
+        
+        .download-btn {
+            background: #17a2b8;
+        }
+        
+        .download-btn:hover {
+            background: #138496;
+        }
+        
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Générateur de Code QR</h1>
+        <p>Pour votre catalogue local</p>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="urlInput" 
+                placeholder="Entrez l'URL (ex: http://192.168.43.44:3000)"
+                value="http://192.168.43.44:3000"
+            >
+            <button onclick="generateQR()">Générer</button>
+        </div>
+        
+        <div id="qrcode"></div>
+        
+        <div class="buttons">
+            <button class="print-btn" onclick="printQR()">🖨️ Imprimer</button>
+            <button class="download-btn" onclick="downloadQR()">⬇️ Télécharger</button>
+        </div>
+        
+        <div class="info">
+            <strong>💡 Instructions:</strong><br>
+            1. Modifiez l'URL si nécessaire<br>
+            2. Cliquez sur "Générer"<br>
+            3. Imprimez ou téléchargez le code QR<br>
+            4. Affichez en boutique!
+        </div>
+    </div>
+
+    <script>
+        function generateQR() {
+            const url = document.getElementById('urlInput').value.trim();
+            
+            if (!url) {
+                alert('Veuillez entrer une URL!');
+                return;
+            }
+            
+            // Effacer le code QR précédent
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+            
+            try {
+                // Essayer avec la première bibliothèque
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrcodeDiv, {
+                        text: url,
+                        width: 300,
+                        height: 300,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else if (typeof QR !== 'undefined') {
+                    // Essayer avec la deuxième bibliothèque
+                    QR.toCanvas(qrcodeDiv, url, {
+                        width: 300,
+                        margin: 0,
+                        color: {
+                            dark: '#000000',
+                            light: '#ffffff'
+                        }
+                    });
+                }
+                console.log('Code QR généré pour:', url);
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        function printQR() {
+            const qrcodeDiv = document.getElementById('qrcode');
+            const canvas = qrcodeDiv.querySelector('canvas');
+            const img = qrcodeDiv.querySelector('img');
+            
+            if (!canvas && !img) {
+                alert('Veuillez d\'abord générer un code QR!');
+                return;
+            }
+            
+            const printWindow = window.open('', '', 'height=600,width=600');
+            printWindow.document.write('<!DOCTYPE html><html><head><title>Code QR - Catalogue</title>');
+            printWindow.document.write('<style>body{text-align:center;padding:20px;font-family:Arial;}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<h1>Catalogue Local</h1>');
+            printWindow.document.write('<div style="margin: 20px 0;">');
+            printWindow.document.write(qrcodeDiv.innerHTML);
+            printWindow.document.write('</div>');
+            printWindow.document.write('<h3>' + document.getElementById('urlInput').value + '</h3>');
+            printWindow.document.write('<p>Scannez ce code QR avec votre téléphone</p>');
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        function downloadQR() {
+            const qrcodeDiv = document.getElementById('qrcode');
+            const canvas = qrcodeDiv.querySelector('canvas');
+            
+            if (!canvas) {
+                alert('Veuillez d\'abord générer un code QR!');
+                return;
+            }
+            
+            try {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'catalogue-qr-code.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                alert('Erreur lors du téléchargement: ' + error.message);
+            }
+        }
+
+        // Générer le code QR au chargement
+        window.onload = function() {
+            generateQR();
+        };
+    </script>
+</body>
+</html>
